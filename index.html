@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إيقونة الارشاد التربوي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Reem+Kufi:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background-color: #f8fafc; overscroll-behavior-y: contain; }
+        
+        /* شاشة الترحيب والشعار */
+        #welcome-header {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            padding: 30px 15px;
+            text-align: center;
+            color: white;
+            border-radius: 0 0 40px 40px;
+            box-shadow: 0 10px 30px -10px rgba(6, 78, 59, 0.6);
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .app-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid #fbbf24;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            object-fit: cover;
+            background-color: white;
+            margin-bottom: 10px;
+        }
+
+        .golden-text {
+            font-family: 'Reem Kufi', sans-serif;
+            color: #fbbf24;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            line-height: 1.2;
+        }
+
+        /* تصميم الحقول */
+        .card { 
+            @apply bg-white p-5 rounded-3xl shadow-sm border border-slate-100 mb-6 relative overflow-hidden; 
+        }
+        .card::before {
+            content: ''; position: absolute; top: 0; right: 0; width: 5px; height: 100%;
+            background: linear-gradient(to bottom, #10b981, #059669);
+        }
+
+        .label-text { 
+            @apply block text-slate-800 font-bold text-sm mb-2 mt-4 leading-relaxed bg-slate-50 p-3 rounded-xl border-r-4 border-emerald-500 w-full;
+        }
+        
+        /* جعل الحقول أكبر وأوضح للكتابة */
+        .input-area { 
+            @apply w-full p-4 border border-slate-300 rounded-2xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white text-gray-800 text-base leading-relaxed;
+            min-height: 70px; 
+        }
+        .input-area:focus { 
+            @apply border-emerald-500 bg-emerald-50/10;
+            scroll-margin-bottom: 300px; /* حل مشكلة الكيبورد */
+        }
+        
+        .section-header {
+            @apply text-lg font-black text-center text-white bg-gradient-to-r from-emerald-900 to-emerald-700 p-3 rounded-2xl shadow-md mb-4 transform -translate-y-1;
+        }
+
+        /* زر القائمة العائم */
+        .fab-menu {
+            position: fixed; bottom: 30px; left: 30px; width: 60px; height: 60px;
+            background: #0f172a; border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            color: white; cursor: pointer; z-index: 50;
+            transition: transform 0.3s;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .fab-menu:active { transform: scale(0.9); }
+
+        /* زر الذكاء الاصطناعي */
+        .fab-ai {
+            position: fixed; bottom: 100px; left: 30px; width: 55px; height: 55px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 50%;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+            display: flex; align-items: center; justify-content: center;
+            color: white; cursor: pointer; z-index: 50;
+            transition: transform 0.3s;
+            animation: pulse-slow 3s infinite;
+        }
+        @keyframes pulse-slow { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        /* نافذة التحكم الرئيسية */
+        #dashboard-view {
+            position: fixed; inset: 0; background: #f8fafc;
+            z-index: 40; display: flex; flex-direction: column;
+            overflow-y: auto; padding-bottom: 20px;
+            transition: opacity 0.3s;
+        }
+        
+        .dashboard-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px; padding: 15px; width: 100%; max-width: 800px; margin: 0 auto;
+            padding-bottom: 120px; /* مساحة للأزرار العائمة */
+        }
+        .dash-item {
+            @apply bg-white p-3 rounded-3xl shadow-sm border border-slate-200 flex flex-col items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 hover:shadow-md hover:border-emerald-400;
+            min-height: 110px;
+        }
+        .dash-icon { font-size: 2rem; }
+        .dash-title { @apply text-center font-bold text-emerald-900 text-[10px] leading-tight; }
+
+        /* نافذة الذكاء الاصطناعي */
+        #ai-window {
+            position: fixed; bottom: 170px; left: 30px; width: 300px; height: 400px;
+            background: white; border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+            z-index: 51; display: none; flex-direction: column;
+            border: 1px solid #e2e8f0; overflow: hidden;
+        }
+
+        .file-upload-zone {
+            @apply border-2 border-dashed border-emerald-300 rounded-xl p-5 text-center bg-emerald-50 mb-4 cursor-pointer hover:bg-emerald-100 active:bg-emerald-200;
+        }
+        
+        .preview-img { @apply max-h-48 mx-auto rounded-xl shadow-md mt-3 border-4 border-white; }
+
+        /* الطباعة */
+        @media print {
+            .no-print, .fab-menu, .fab-ai, #dashboard-view, #welcome-header, #ai-window { display: none !important; }
+            body, main, #scroll-area { height: auto !important; overflow: visible !important; position: static !important; }
+            #dynamic-content, #records-list { display: block !important; }
+            .card { border: 1px solid #000 !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+            .input-area { border: 1px solid #ccc !important; resize: none !important; padding: 5px !important; min-height: auto !important; }
+            header { display: none !important; }
+            #print-header-only { display: block !important; text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+        }
+        #print-header-only { display: none; }
+    </style>
+</head>
+<body class="flex flex-col h-[100dvh] overflow-hidden text-gray-800">
+
+    <!-- شاشة الترحيب ولوحة التحكم -->
+    <div id="dashboard-view">
+        <div id="welcome-header">
+            <!-- الشعار يظهر هنا -->
+            <img src="5415991041032131257_121.jpg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" class="app-logo" alt="شعار المرشد">
+            
+            <h1 class="font-black golden-text">إيقونة الارشاد التربوي</h1>
+            <p class="text-sm text-emerald-100 font-bold mt-1">إعداد الاستاذ المرشد التربوي</p>
+            <p class="text-lg text-white font-black drop-shadow-md">محمد شمهود غريب الغراوي</p>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto">
+            <div class="text-center mt-4 mb-2 text-slate-400 text-xs font-bold">اختر السجل المطلوب للعمل</div>
+            <div class="dashboard-grid" id="dashboard-grid">
+                <!-- الأزرار هنا -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الذكاء الاصطناعي -->
+    <div id="ai-window">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-3 text-white flex justify-between items-center">
+            <span class="font-bold text-sm flex items-center gap-2">🤖 المساعد الذكي</span>
+            <button onclick="toggleAI()" class="text-white hover:bg-white/20 rounded-full w-8 h-8 flex items-center justify-center">✕</button>
+        </div>
+        <div class="flex-1 p-3 bg-slate-50 overflow-y-auto text-sm text-slate-700 leading-relaxed" id="ai-content">
+            مرحباً بك أستاذ محمد.<br><br>
+            أنا مساعدك الذكي. يمكنني مساعدتك في صياغة الملاحظات أو اقتراح حلول.<br>
+            اكتب سؤالك في الأسفل..
+        </div>
+        <div class="p-2 border-t bg-white flex gap-2">
+            <input type="text" id="ai-input" placeholder="اكتب هنا..." class="flex-1 bg-slate-100 border-none rounded-lg text-xs px-3 py-2 outline-none">
+            <button onclick="sendAI()" class="bg-blue-600 text-white p-2 rounded-lg hover:bg-blue-700">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- الأزرار العائمة -->
+    <div class="fab-menu no-print" onclick="showDashboard()" title="القائمة الرئيسية">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </div>
+    <div class="fab-ai no-print" onclick="toggleAI()" title="المساعد الذكي">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+    </div>
+
+    <!-- واجهة السجل -->
+    <main class="flex-1 flex flex-col h-full relative hidden" id="record-view">
+        <header class="bg-white border-b p-4 flex justify-between items-center sticky top-0 no-print z-20 shadow-sm">
+            <h2 id="page-title" class="text-lg font-black text-emerald-800 truncate max-w-[60%]"></h2>
+            <div class="flex gap-2">
+                <button onclick="exportData()" class="bg-blue-50 text-blue-700 px-3 py-1 rounded-lg text-xs font-bold border border-blue-200 shadow-sm">نسخة احتياطية 💾</button>
+                <button onclick="printPage()" class="bg-slate-800 text-white px-3 py-1 rounded-lg text-xs font-bold shadow-sm">طباعة 🖨️</button>
+            </div>
+        </header>
+
+        <!-- إضافة padding كبير في الأسفل لحل مشكلة الكيبورد -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-64 scroll-smooth bg-slate-50/50" id="scroll-area">
+            
+            <div id="print-header-only">
+                <h1 class="text-2xl font-black mb-2">إيقونة الارشاد التربوي</h1>
+                <h2 class="text-xl" id="print-title-display"></h2>
+            </div>
+
+            <form id="recordForm" onsubmit="return false;">
+                <input type="hidden" id="editId">
+                <div id="dynamic-content"></div>
+            </form>
+
+            <div id="archive-section" class="mt-8 pt-8 border-t-2 border-dashed border-slate-300 no-print">
+                <h3 class="font-bold text-slate-500 text-sm mb-4">الأرشيف المحفوظ</h3>
+                <div id="records-list" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t z-10 no-print flex gap-3 shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+             <button onclick="saveRecord()" class="w-full bg-emerald-700 text-white py-3 rounded-xl font-bold shadow-lg text-lg active:scale-95 transition-transform">
+                💾 حفظ السجل
+            </button>
+        </div>
+    </main>
+
+    <script>
+        const SECTIONS = [
+            { id: 's1', title: 'سجل الحالة', icon: '📋' },
+            { id: 's2', title: 'مفتاح الحالة', icon: '🔑' },
+            { id: 's3', title: 'المتفوقين والموهوبين', icon: '⭐', camera: true },
+            { id: 's4', title: 'المتأخرين دراسيا', icon: '📉' },
+            { id: 's5', title: 'الطلبة الغائبين', icon: '🚫' },
+            { id: 's6', title: 'الحالة الصحية', icon: '🏥', camera: true },
+            { id: 's7', title: 'فاقدي الوالدين', icon: '🤲', camera: true },
+            { id: 's8', title: 'الارشاد الفردي والجمعي', icon: '👥' },
+            { id: 's9', title: 'الخطة السنوية', icon: '📅' },
+            { id: 's10', title: 'الخطة اليومية', icon: '📝' },
+            { id: 's11', title: 'النشاط اليومي', icon: '⚡' },
+            { id: 's12', title: 'سجل الفعاليات', icon: '📂' }
+        ];
+
+        let activeTab = 0;
+        let records = JSON.parse(localStorage.getItem('guidance_data_v13_final')) || [];
+        const apiKey = ""; 
+
+        // دوال الحقول
+        const renderTextarea = (label, id) => `
+            <div class="mb-4 input-container">
+                <label class="label-text">${label}</label>
+                <textarea class="input-area" data-id="${id}" onfocus="scrollIntoViewIfNeeded(this)"></textarea>
+            </div>
+        `;
+        
+        // تعديل الكاميرا لفتح الكاميرا الخلفية مباشرة
+        const renderCamera = (label, id) => `
+            <div class="mb-4 bg-emerald-50 border-2 border-dashed border-emerald-300 rounded-xl p-4 text-center input-container">
+                <label class="block text-emerald-800 font-bold mb-2 text-sm">${label}</label>
+                <div class="flex gap-2 justify-center">
+                    <label class="bg-indigo-600 text-white px-4 py-2 rounded-lg cursor-pointer text-xs font-bold shadow hover:bg-indigo-700 flex items-center gap-1 active:scale-95 transition-transform">
+                        📷 كاميرا
+                        <input type="file" id="cam_${id}" accept="image/*" capture="environment" class="hidden" onchange="handleFile(this, '${id}')">
+                    </label>
+                    <label class="bg-blue-600 text-white px-4 py-2 rounded-lg cursor-pointer text-xs font-bold shadow hover:bg-blue-700 flex items-center gap-1 active:scale-95 transition-transform">
+                        📁 رفع
+                        <input type="file" id="upl_${id}" accept="image/*" class="hidden" onchange="handleFile(this, '${id}')">
+                    </label>
+                </div>
+                <div id="preview_${id}" class="mt-2 hidden"></div>
+                <input type="hidden" data-id="${id}">
+            </div>
+        `;
+
+        const renderFile = (label, id) => `
+            <div class="mb-4 p-4 border rounded-xl bg-gray-50 flex items-center justify-between input-container">
+                <label class="font-bold text-sm text-gray-700">${label}</label>
+                <label class="bg-slate-700 text-white px-4 py-2 rounded-lg cursor-pointer text-xs font-bold hover:bg-slate-800 transition">
+                    اختر ملف
+                    <input type="file" class="hidden" onchange="alert('تم اختيار الملف: ' + this.files[0].name)">
+                </label>
+            </div>
+        `;
+
+        function init() {
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const grid = document.getElementById('dashboard-grid');
+            grid.innerHTML = SECTIONS.map((s, index) => `
+                <div class="dash-item" onclick="loadSection(${index})">
+                    <span class="dash-icon">${s.icon}</span>
+                    <span class="dash-title">${s.title}</span>
+                </div>
+            `).join('');
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboard-view').style.display = 'flex';
+            document.getElementById('record-view').classList.add('hidden');
+        }
+
+        function loadSection(index) {
+            activeTab = index;
+            document.getElementById('dashboard-view').style.display = 'none';
+            document.getElementById('record-view').classList.remove('hidden');
+            
+            document.getElementById('page-title').innerText = SECTIONS[index].title;
+            document.getElementById('print-title-display').innerText = SECTIONS[index].title;
+            
+            renderFormContent(SECTIONS[index].id);
+            renderRecordsList();
+            document.getElementById('scroll-area').scrollTop = 0;
+        }
+
+        function toggleDashboard() {
+            showDashboard();
+        }
+
+        function toggleAI() {
+            const win = document.getElementById('ai-window');
+            win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        // حل مشكلة الكيبورد
+        function scrollIntoViewIfNeeded(target) {
+            setTimeout(() => {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        }
+
+        function renderFormContent(id) {
+            const container = document.getElementById('dynamic-content');
+            let html = '';
+
+            // ... (نفس محتوى السجلات الحرفي السابق تماماً) ...
+            if(id === 's1') {
+                html = `
+                    <div class="card"><h3 class="section-header">1- معلومات عن الهوية</h3>
+                    ${renderTextarea('أ- رمز ِالطالب :', 's1_a')} ${renderTextarea('ب- تاريخ الوالدة :', 's1_b')} ${renderTextarea('ت- رمز ولي الأمر :', 's1_t')}
+                    ${renderTextarea('ث- المهنة:', 's1_th')} ${renderTextarea('ج- عدد افراد الأسرة :', 's1_j')} ${renderTextarea('ح- عدد الاخوة :', 's1_h')}
+                    ${renderTextarea('خ- ترتيب بين أخوته:', 's1_kh')} ${renderTextarea('د- يعيش الطالب مع الوالدين . الوالد . الوالدة . اخرى .........', 's1_d')}</div>
+                    <div class="card"><h3 class="section-header">2ـ تاريخ تسجيل الحالة:</h3>
+                    ${renderTextarea('التاريخ:', 's1_date')} ${renderTextarea('أ - مصدر الحالة ( أ ـ ذاتية د ـ الاسرة ب ـ المدير - المعلم المدرس ج ـ المرشد وـ اخرون تذكر ........', 's1_2a')}</div>
+                    <div class="card"><label class="label-text">3ـ نوع الحالة ( أ ـ نفسية ت ـ تربوية ب ـ سوء تكيف اجتماعية و ـ سوء تكيف داخل الأسرة ج ـ صحية ز ـ مادية ( اقتصادية))</label><textarea class="input-area" data-id="s1_3"></textarea></div>
+                    <div class="card"><h3 class="section-header">4ـ تاريخ مراجعة الطالب للمرشد</h3>
+                    ${renderTextarea('أ‌- تاريخ المرة االولى/', 's1_4a')} ${renderTextarea('ب- تاريخ المرة الثانية /', 's1_4b')} ${renderTextarea('ج- تاريخ المرة الثالثة /', 's1_4c')} ${renderTextarea('د- تاريخ المرة الرابعة /', 's1_4d')}</div>
+                    <div class="card"><h3 class="section-header">5ـ الحاالة</h3>
+                    ${renderTextarea('أ - تاريخ الحالة الأولى :', 's1_5a')} ${renderTextarea('ب - موجزعنها :', 's1_5b')}</div>
+                    <div class="card"><h3 class="section-header">6ـ البرنامج العلاجي المقترح :</h3>
+                    ${renderTextarea('أ - الهدف :', 's1_6a')} ${renderTextarea('ب - الإجراءات الارشادية:', 's1_6b')}</div>
+                    <div class="card"><h3 class="section-header">7ـ ملاحظات المرشد عن تطوير الحالة:</h3>
+                    ${renderTextarea('أ‌- الملاحظات المتابعة :', 's1_7a')} ${renderTextarea('ب‌- اليوم والتاريخ :', 's1_7b')}</div>
+                    <div class="card"><h3 class="section-header">8 - تاريخ انتهاء الحالة في:</h3>
+                    ${renderTextarea('أ- تاريخ انتهاء الحالة في:', 's1_8a')} ${renderTextarea('ب-عدد الجلسات التي استغرقتها الحالة :', 's1_8b')}</div>`;
+            } else if(id === 's2') {
+                html = `<div class="card">${renderTextarea('1- الرمز :', 's2_1')}${renderTextarea('2- اسم الطالب:', 's2_2')}${renderTextarea('3- الصف والشعبة:', 's2_3')}${renderTextarea('4- نوع الحالة :', 's2_4')}${renderTextarea('5- تاريخ المراجعة:', 's2_5')}${renderTextarea('6- الملاحظات :', 's2_6')}</div>`;
+            } else if(id === 's3') {
+                html = `<div class="card">${renderTextarea('1- اسم الطالب:', 's3_1')}${renderCamera('2- صورة الطالب :', 's3_img')}${renderTextarea('3- الصف والشعبة:', 's3_3')}${renderTextarea('4- العنوان:', 's3_4')}${renderTextarea('5- نوع التفوق او الموهبة:', 's3_5')}${renderTextarea('6- الخدمات التي قدمها المرشد التربوي للطالب:', 's3_6')}${renderTextarea('7- التوجيه المهني الذي يتلائم مع تفوق وموهبة الطالب:', 's3_7')}${renderTextarea('8- المشكلات التي يعاني منها الطالب:', 's3_8')}${renderTextarea('9- السلوك التوافقي للطالب مع اقرانه:', 's3_9')}${renderTextarea('10- الإجراءات:', 's3_10')}${renderTextarea('11-التقويم والمتابعة:', 's3_11')}</div>`;
+            } else if(id === 's4') {
+                html = `<div class="card">${renderTextarea('1- اسم الطالب:', 's4_1')}${renderTextarea('2- الصف والشعبة:', 's4_2')}${renderTextarea('3- نوع التأخر:', 's4_3')}${renderTextarea('4- سبب التأخر:', 's4_4')}${renderTextarea('5- الإجراءات :', 's4_5')}${renderTextarea('6- التقويم والمتابعة:', 's4_6')}</div>`;
+            } else if(id === 's5') {
+                html = `<div class="card">${renderTextarea('1- اسم الطالب:', 's5_1')}${renderTextarea('2- الصف والشعبة:', 's5_2')}${renderTextarea('3- نوع الغياب: ( هروب ٫ تأخر عن الدوام ٫ غياب بعذر ٫ غياب ٫ بدون عذر )', 's5_3')}${renderTextarea('4- سبب الغياب:', 's5_4')}${renderTextarea('5- الإجراءات:', 's5_5')}${renderTextarea('6- التقويم والمتابعة:', 's5_6')}</div>`;
+            } else if(id === 's6') {
+                html = `<div class="card">${renderTextarea('1- اسم الطالب:', 's6_1')}${renderCamera('2- صورة الطالب', 's6_img')}${renderTextarea('3- الصف والشعبة:', 's6_3')}${renderTextarea('4- عنوانه :', 's6_4')}${renderTextarea('5- الهاتف:', 's6_5')}${renderTextarea('6- نوع المرض:', 's6_6')}${renderTextarea('7- مدى تطور المرض وتأثيره على الطالب :', 's6_7')}${renderTextarea('8- الإجراءات:', 's6_8')}${renderTextarea('9- التقويم والمتابعة:', 's6_9')}${renderTextarea('10-', 's6_10')}</div>`;
+            } else if(id === 's7') {
+                html = `<div class="card">${renderTextarea('1- اسم الطالب:', 's7_1')}${renderCamera('2- صورة الطالب :', 's7_img')}${renderTextarea('3- الصف والشعبة:', 's7_3')}${renderTextarea('4- العنوان:', 's7_4')}${renderTextarea('5- نوع الفقدان : ( طلاق ٫ وفاة ٫ هجر ٫ استشهاد ٫ اخرى )', 's7_5')}${renderTextarea('6- الطالب يعيش مع:', 's7_6')}${renderTextarea('7- ولي امر الطالب:', 's7_7')}${renderTextarea('8- مستوى الطالب العلمي قبل الفقدان :', 's7_8')}${renderTextarea('9- مستوى الطالب العلمي بعد الفقدان :', 's7_9')}${renderTextarea('10- سلوك الطالب ومواظبته :', 's7_10')}${renderTextarea('11- الإجراءات:', 's7_11')}${renderTextarea('12- التقويم والمتابعة:', 's7_12')}</div>`;
+            } else if(id === 's8') {
+                html = `<div class="card">${renderTextarea('1-عنوان الجلسة االرشادية :', 's8_1')}${renderTextarea('2ـ الهدف العام:', 's8_2')}${renderTextarea('3ـ الاهداف الخاصة:', 's8_3')}${renderTextarea('4ـ النشطة والستراتجيات الارشادية:', 's8_4')}${renderTextarea('5ـ المستفيد من الجلسة الارشادية:', 's8_5')}${renderTextarea('6ـ تاريخ الجلسة:', 's8_6')}${renderTextarea('7ـ التقويم والمتابعة:', 's8_7')}</div>`;
+            } else if(id === 's9') {
+                html = `<div class="card">${renderTextarea('1- شهر ايلول :', 's9_1')}${renderTextarea('2- شهر تشرين الاول:', 's9_2')}${renderTextarea('3- شهر تشرين الثاني:', 's9_3')}${renderTextarea('4- شهر كانون الاول:', 's9_4')}${renderTextarea('5- شهر كانون الثاني:', 's9_5')}${renderTextarea('6- شهر شهر شباط:', 's9_6')}${renderTextarea('7- شهر اذار:', 's9_7')}${renderTextarea('8- شهر نيسان:', 's9_8')}${renderTextarea('9- شهر أيار:', 's9_9')}${renderFile('10- زر اصافة خطة ( رفع ملف او صورة او copy pase )', 's9_file')}</div>`;
+            } else if(id === 's10') {
+                html = `<div class="card">${renderTextarea('1- اليوم :', 's10_1')}${renderTextarea('2- التاريخ ( يوم وشهر وسنة )', 's10_2')}${renderTextarea('3- النشاط او الموضوع :', 's10_3')}${renderTextarea('4- الهدف:', 's10_4')}${renderTextarea('5- الإجراءات:', 's10_5')}${renderTextarea('6- الوقت:', 's10_6')}${renderTextarea('7- المسؤول عن التنفيذ:', 's10_7')}</div>`;
+            } else if(id === 's11') {
+                html = `<div class="card">${renderTextarea('1- اليوم:', 's11_1')}${renderTextarea('2- التاريخ:', 's11_2')}${renderTextarea('3- النشاط او الموضوع:', 's11_3')}${renderTextarea('4- الإجراءات:', 's11_4')}${renderTextarea('5- الوقت:', 's11_5')}${renderTextarea('6- المسؤول عن التنفيذ', 's11_6')}</div>`;
+            } else if(id === 's12') {
+                html = `<div class="card">${renderFile('1- التقرير الفصلي ( زر رفع ملف ):', 's12_1')}${renderFile('2- البحث السنوي ( زر رفع ملف )', 's12_2')}${renderFile('3- تقارير اخرى ( زر رفع ملف )', 's12_3')}</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function handleFile(input, id) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.querySelector(`input[data-id="${id}"]`).value = e.target.result;
+                    const prev = document.getElementById(`preview_${id}`);
+                    prev.innerHTML = `<img src="${e.target.result}" class="preview-img">`;
+                    prev.classList.remove('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveRecord() {
+            const inputs = document.querySelectorAll('[data-id]');
+            let data = {};
+            let hasData = false;
+
+            inputs.forEach(input => {
+                data[input.getAttribute('data-id')] = input.value;
+                if (input.value.trim() !== '') hasData = true;
+            });
+
+            if (!hasData) {
+                alert("الرجاء إدخال بيانات قبل الحفظ");
+                return;
+            }
+
+            const editId = document.getElementById('editId').value;
+            const timestamp = new Date().toLocaleString('ar-EG');
+
+            if (editId) {
+                const idx = records.findIndex(r => r.id == editId);
+                records[idx].data = data;
+                records[idx].timestamp = timestamp;
+            } else {
+                records.push({
+                    id: Date.now(),
+                    tabId: activeTab,
+                    data: data,
+                    timestamp: timestamp
+                });
+            }
+
+            localStorage.setItem('guidance_data_v12_final', JSON.stringify(records));
+            alert("تم الحفظ بنجاح ✅");
+            clearCurrentForm();
+            renderRecordsList();
+        }
+
+        function renderRecordsList() {
+            const list = document.getElementById('records-list');
+            const filtered = records.filter(r => r.tabId === activeTab).reverse();
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<p class="text-center text-slate-400 text-sm">لا توجد سجلات محفوظة</p>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(r => {
+                const firstKey = Object.keys(r.data)[0];
+                const title = r.data[firstKey] || 'سجل بدون عنوان';
+                
+                return `
+                <div class="bg-white p-4 rounded-xl border-l-4 border-emerald-500 shadow-sm flex justify-between items-center transition hover:bg-slate-50">
+                    <div class="flex-1">
+                        <h4 class="font-bold text-emerald-900 text-sm line-clamp-1">${title}</h4>
+                        <p class="text-[10px] text-slate-500 mt-1">${r.timestamp}</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="viewRecord(${r.id})" class="text-blue-500 bg-blue-50 p-2 rounded-lg hover:bg-blue-100">👁️</button>
+                        <button onclick="editRecord(${r.id})" class="text-amber-600 bg-amber-50 p-2 rounded-lg hover:bg-amber-100">✏️</button>
+                        <button onclick="deleteRecord(${r.id})" class="text-red-600 bg-red-50 p-2 rounded-lg hover:bg-red-100">🗑️</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function editRecord(id) {
+            const rec = records.find(r => r.id == id);
+            document.getElementById('editId').value = rec.id;
+            
+            for (const [key, value] of Object.entries(rec.data)) {
+                const el = document.querySelector(`[data-id="${key}"]`);
+                if (el) {
+                    el.value = value;
+                    if (value.startsWith('data:image')) {
+                        const imgBox = el.previousElementSibling;
+                        if(imgBox) {
+                            imgBox.classList.remove('hidden');
+                            imgBox.innerHTML = `<img src="${value}" class="preview-img">`;
+                        }
+                    }
+                }
+            }
+            document.getElementById('scroll-area').scrollTop = 0;
+        }
+
+        function deleteRecord(id) {
+            if(confirm('هل أنت متأكد من حذف السجل؟')) {
+                records = records.filter(r => r.id != id);
+                localStorage.setItem('guidance_data_v12_final', JSON.stringify(records));
+                renderRecordsList();
+            }
+        }
+
+        function viewRecord(id) {
+            const rec = records.find(r => r.id == id);
+            let printContent = `<div style="direction: rtl; font-family: 'Tajawal'; padding: 20px;">
+                <h1 style="text-align: center; color: #065f46; margin-bottom: 20px;">${SECTIONS[rec.tabId].title}</h1>`;
+            
+            const inputs = document.querySelectorAll('#dynamic-content [data-id]');
+            inputs.forEach(input => {
+                const key = input.getAttribute('data-id');
+                const val = rec.data[key];
+                
+                let labelText = "";
+                let prev = input.previousElementSibling;
+                if(!prev || !prev.classList.contains('label-text')) {
+                     if(prev && prev.classList.contains('label-text')) labelText = prev.innerText;
+                } else {
+                     labelText = prev.innerText;
+                }
+
+                if (val) {
+                    if (val.startsWith('data:image')) {
+                        printContent += `<div style="margin-bottom: 15px;"><strong>${labelText}</strong><br><img src="${val}" style="max-width: 300px; border-radius: 8px; margin-top: 5px;"></div>`;
+                    } else {
+                         printContent += `<div style="margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                            <strong>${labelText}</strong> <p style="margin: 5px 0;">${val}</p>
+                         </div>`;
+                    }
+                }
+            });
+            printContent += `</div>`;
+            const win = window.open('', '', 'width=800,height=600');
+            win.document.write('<html><head><title>عرض السجل</title></head><body>');
+            win.document.write(printContent);
+            win.document.write('</body></html>');
+            win.document.close();
+            win.print();
+        }
+
+        function clearCurrentForm() {
+            document.getElementById('recordForm').reset();
+            document.getElementById('editId').value = '';
+            document.querySelectorAll('.preview-img').forEach(el => el.parentElement.innerHTML = '');
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(records));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href",     dataStr);
+            downloadAnchorNode.setAttribute("download", "guidance_backup.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function printPage() { window.print(); }
+
+        async function sendAI() {
+            const input = document.getElementById('ai-input');
+            const content = document.getElementById('ai-content');
+            if(!input.value) return;
+            
+            content.innerHTML += `<div class="mt-2 text-right font-bold text-blue-600">${input.value}</div>`;
+            const txt = input.value;
+            input.value = 'جاري التفكير...';
+            
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: "أنت مساعد مرشد تربوي. أجب باختصار واحترافية: " + txt }] }] })
+                });
+                const data = await response.json();
+                const aiReply = data.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، حدث خطأ.";
+                content.innerHTML += `<div class="mt-2 text-left text-emerald-600">الذكاء: ${aiReply}</div>`;
+            } catch (e) {
+                content.innerHTML += `<div class="mt-2 text-left text-red-500">خطأ في الاتصال.</div>`;
+            }
+            content.scrollTop = content.scrollHeight;
+            input.value = '';
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
